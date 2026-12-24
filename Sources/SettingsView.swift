@@ -26,10 +26,10 @@ struct SettingsView: View {
             ForEach(Theme.allCases) { one in
                 Button { theme = one } label: {
                     VStack(spacing: 6) {
-                        Circle().fill(Color(hex: one.hexes.0))
+                        Circle().fill(Color(hex: one.colors.ground))
                             .frame(width: 46, height: 46)
                             .overlay {
-                                if one == theme { Image(systemName: "checkmark").font(.system(size: 18, weight: .bold)).foregroundStyle(Color(hex: 0x26100A)) }
+                                if one == theme { Image(systemName: "checkmark").font(.system(size: 18, weight: .bold)).foregroundStyle(Color(hex: one.colors.ink)) }
                             }
                             .padding(4)
                             .overlay { if one == theme { Circle().strokeBorder(look.text, lineWidth: 2.5) } }

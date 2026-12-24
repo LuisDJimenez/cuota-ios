@@ -368,13 +368,13 @@ struct MonthGrid: View {
                 case .due: icons(due.filter { !$0.paid })
                 }
             }
-            .foregroundStyle(mark == .due ? look.onSolid : mark == .late ? Color(hex: 0xB3140B) : look.ink)
+            .foregroundStyle(mark == .due ? look.onSolid : mark == .late ? look.onLateDay : look.ink)
             .frame(maxWidth: .infinity)
             .frame(height: 60)
             .background(fill(mark), in: shape)
             .overlay {
                 if day == today {
-                    shape.inset(by: mark == .due ? 3 : 0).strokeBorder(mark == .due ? look.onSolid : mark == .late ? Color(hex: 0x26100A) : look.ink, lineWidth: mark == .due ? 2 : 3)
+                    shape.inset(by: mark == .due ? 3 : 0).strokeBorder(mark == .due ? look.onSolid : look.ink, lineWidth: mark == .due ? 2 : 3)
                 }
             }
             .overlay {
@@ -394,7 +394,7 @@ struct MonthGrid: View {
         case .free: return look.free
         case .paid: return look.paid
         case .due: return look.solid
-        case .late: return .white
+        case .late: return look.lateDay
         }
     }
 

@@ -28,39 +28,42 @@ struct Look {
     let solid, onSolid: Color
     /// The sheet with lists and rows, and its text.
     let sheet, text, quiet, faint, late: Color
-    /// Calendar days that are paid or have nothing on them.
-    let paid, free: Color
+    /// Calendar days that are paid, have nothing on them, or are past due.
+    let paid, free, lateDay, onLateDay: Color
 
     init(_ theme: Theme) {
-        let (bright, night, nightSheet) = theme.hexes
-        let brown = 0x26100A, pale = 0xFFF5F0
-        ground = Color(light: bright, dark: night)
-        ink = Color(light: brown, dark: pale)
-        solid = Color(light: brown, dark: bright)
-        onSolid = Color(light: 0xFFFFFF, dark: brown)
-        sheet = Color(light: 0xFFFFFF, dark: nightSheet)
+        let c = theme.colors
+        ground = Color(light: c.ground, dark: c.nightGround)
+        ink = Color(light: c.ink, dark: c.nightInk)
+        solid = Color(light: c.ink, dark: c.ground)
+        onSolid = Color(light: 0xFFFFFF, dark: c.ink)
+        sheet = Color(light: 0xFFFFFF, dark: c.nightSheet)
         text = ink
-        quiet = Color(light: 0x6E5A54, dark: 0xCBBDB7)
+        quiet = Color(light: c.quiet, dark: c.nightQuiet)
         faint = text.opacity(0.08)
-        late = Color(light: 0xB3140B, dark: 0xFF9A8A)
-        paid = Color(light: 0xFFFFFF, 0.62, dark: bright, 0.3)
+        late = Color(light: 0xB3160E, dark: 0xFF9A8A)
+        paid = Color(light: 0xFFFFFF, 0.62, dark: 0xFFFFFF, 0.22)
         free = Color(light: 0xFFFFFF, 0.2, dark: 0xFFFFFF, 0.07)
+        lateDay = Color(light: 0xFFFFFF, dark: 0xFFE3DA)
+        onLateDay = Color(hex: 0xB3160E)
     }
 }
 
+/// The web version uses the same names and colors.
 enum Theme: String, CaseIterable, Identifiable {
     case coral, yellow, blue, green
 
     static let key = "theme"
     var id: String { rawValue }
 
-    /// The bright color, then the ground and the sheet by night.
-    var hexes: (Int, Int, Int) {
+    struct Colors { let ground, nightGround, ink, nightInk, nightSheet, quiet, nightQuiet: Int }
+
+    var colors: Colors {
         switch self {
-        case .coral: return (0xFF7A52, 0x1F110C, 0x301C15)
-        case .yellow: return (0xFFC83D, 0x1B1508, 0x2C2411)
-        case .blue: return (0x8FC7FF, 0x0D151F, 0x1A2634)
-        case .green: return (0xB9E36B, 0x11190B, 0x1F2A17)
+        case .coral: return Colors(ground: 0xFF7A52, nightGround: 0x1D0B06, ink: 0x26100A, nightInk: 0xFFEDE6, nightSheet: 0x2E1610, quiet: 0x6E5A54, nightQuiet: 0xCFB1A7)
+        case .yellow: return Colors(ground: 0xFFC83D, nightGround: 0x171002, ink: 0x2A1B00, nightInk: 0xFFF3D6, nightSheet: 0x2A1F08, quiet: 0x6B5B3A, nightQuiet: 0xCDBB92)
+        case .blue: return Colors(ground: 0x8FC7FF, nightGround: 0x06121F, ink: 0x06192B, nightInk: 0xE4F1FF, nightSheet: 0x10243A, quiet: 0x4F6273, nightQuiet: 0xA5BCD1)
+        case .green: return Colors(ground: 0xB9E36B, nightGround: 0x0C1404, ink: 0x142006, nightInk: 0xEFFADB, nightSheet: 0x1B290C, quiet: 0x56634A, nightQuiet: 0xB3C49B)
         }
     }
 }
