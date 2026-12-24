@@ -4,6 +4,7 @@ struct HomeView: View {
     @Environment(\.look) private var look
     @EnvironmentObject private var store: Store
     @Environment(\.scenePhase) private var phase
+    @Environment(\.dynamicTypeSize) private var textSize
     @State private var today = Day.today
     @State private var first = Day(Day.today.parts.y, Day.today.parts.m, 1)
     @State private var selected: Day?
@@ -248,25 +249,31 @@ struct HomeView: View {
         .padding(.vertical, 8)
     }
 
-    private func row(_ r: Row) -> some View {
+    @ViewBuilder private func row(_ r: Row) -> some View {
         let late = !r.paid && (r.day.map { $0 < today } ?? false)
-        return HStack(spacing: 12) {
+        // With very large text the price and the button go under the name.
+        let layout = textSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8))
+            : AnyLayout(HStackLayout(spacing: 12))
+        layout {
             Button { editing = r.sub } label: {
                 HStack(spacing: 14) {
                     Tile(sub: r.sub)
-                    VStack(alignment: .leading, spacing: 3) {
-                        Text(r.sub.name).font(.rubik(17, .medium))
-                        Text(status(r, late: late))
-                            .font(.rubik(15, late ? .medium : .regular))
-                            .foregroundStyle(late ? look.late : look.quiet)
+                    layout {
+                        VStack(alignment: .leading, spacing: 3) {
+                            Text(r.sub.name).font(.rubik(17, .medium))
+                            Text(status(r, late: late))
+                                .font(.rubik(15, late ? .medium : .regular))
+                                .foregroundStyle(late ? look.late : look.quiet)
+                        }
+                        .multilineTextAlignment(.leading)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        Text(r.sub.price.map { Money.text($0, r.sub.cur) } ?? "Unknown")
+                            .font(.rubik(18, .semibold))
+                            .foregroundStyle(r.sub.price == nil ? look.quiet : look.text)
+                            .lineLimit(1)
+                            .fixedSize()
                     }
-                    .multilineTextAlignment(.leading)
-                    Spacer(minLength: 8)
-                    Text(r.sub.price.map { Money.text($0, r.sub.cur) } ?? "Unknown")
-                        .font(.rubik(18, .semibold))
-                        .foregroundStyle(r.sub.price == nil ? look.quiet : look.text)
-                        .lineLimit(1)
-                        .fixedSize()
                 }
                 .contentShape(Rectangle())
             }
@@ -278,6 +285,7 @@ struct HomeView: View {
                 .buttonStyle(PillStyle(filled: late))
                 .fixedSize()
                 .accessibilityLabel(r.paid ? "Mark \(r.sub.name) unpaid" : "Mark \(r.sub.name) paid")
+                .padding(.leading, textSize.isAccessibilitySize ? 60 : 0)
             }
         }
         .padding(.vertical, 6)
@@ -292,8 +300,9 @@ struct HomeView: View {
         let short = Date.FormatStyle.dateTime.weekday(.abbreviated).month(.abbreviated).day()
         let style = sameYear ? short : short.year()
         let when = day.date.formatted(style)
-        if r.paid { return "Paid \(when)" }
-        if late { return "Past due, \(day.date.formatted(.dateTime.month(.abbreviated).day()))" }
+        let plain = day.date.formatted(.dateTime.month(.abbreviated).day())
+        if r.paid { return "Paid \(plain)" }
+        if late { return "Past due, \(plain)" }
         let word = away == 0 ? "today" : away == 1 ? "tomorrow" : "in \(away) days"
         if r.sub.trial && day == r.sub.start { return "Trial ends \(when), \(word)" }
         return showAll && selected == nil ? "\(when), \(r.sub.every)" : "\(when), \(word)"
