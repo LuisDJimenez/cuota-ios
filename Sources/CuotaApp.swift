@@ -51,7 +51,7 @@ struct Look {
 
 /// The web version uses the same names and colors.
 enum Theme: String, CaseIterable, Identifiable {
-    case coral, yellow, blue, green
+    case coral, yellow, blue, green, pink, purple
 
     static let key = "theme"
     var id: String { rawValue }
@@ -64,6 +64,8 @@ enum Theme: String, CaseIterable, Identifiable {
         case .yellow: return Colors(ground: 0xFFC83D, nightGround: 0x171002, ink: 0x2A1B00, nightInk: 0xFFF3D6, nightSheet: 0x2A1F08, quiet: 0x6B5B3A, nightQuiet: 0xCDBB92)
         case .blue: return Colors(ground: 0x8FC7FF, nightGround: 0x06121F, ink: 0x06192B, nightInk: 0xE4F1FF, nightSheet: 0x10243A, quiet: 0x4F6273, nightQuiet: 0xA5BCD1)
         case .green: return Colors(ground: 0xB9E36B, nightGround: 0x0C1404, ink: 0x142006, nightInk: 0xEFFADB, nightSheet: 0x1B290C, quiet: 0x56634A, nightQuiet: 0xB3C49B)
+        case .pink: return Colors(ground: 0xFF9EC4, nightGround: 0x1C0610, ink: 0x2B0818, nightInk: 0xFFE8F1, nightSheet: 0x301021, quiet: 0x70535F, nightQuiet: 0xD3AFBE)
+        case .purple: return Colors(ground: 0xC3A8FF, nightGround: 0x110820, ink: 0x190A33, nightInk: 0xF0E9FF, nightSheet: 0x211337, quiet: 0x5F5573, nightQuiet: 0xBEB0D6)
         }
     }
 }

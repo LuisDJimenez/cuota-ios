@@ -22,7 +22,7 @@ struct SettingsView: View {
     }
 
     private var themes: some View {
-        HStack(spacing: 0) {
+        LazyVGrid(columns: Array(repeating: GridItem(.flexible()), count: 3), spacing: 14) {
             ForEach(Theme.allCases) { one in
                 Button { theme = one } label: {
                     VStack(spacing: 6) {
