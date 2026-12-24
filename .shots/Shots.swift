@@ -29,6 +29,15 @@ final class Shots: XCTestCase {
         app.swipeDown(); app.swipeDown()
         app.buttons["Find the app’s icon"].tap(); sleep(4); snap("more-7-icons")
     }
+    func themes(_ p: String, dark: Bool) {
+        for t in ["Yellow", "Blue", "Green"] {
+            open(dark: dark)
+            app.buttons["Totals and settings"].tap(); app.buttons[t].tap(); snap("theme-\(p)-\(t)-settings"); app.buttons["Done"].tap(); snap("theme-\(p)-\(t)")
+        }
+        app.buttons["Totals and settings"].tap(); app.buttons["Coral"].tap(); app.buttons["Done"].tap(); snap("theme-\(p)-Coral")
+    }
+    func testThemesLight() { themes("light", dark: false) }
+    func testThemesDark() { themes("dark", dark: true) }
     func testEmpty() { open(demo: "/tmp/none.json"); snap("empty") }
     func testBigText() { open(extra: ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityL"]); snap("bigtext-1"); app.swipeUp(); snap("bigtext-2") }
 }
