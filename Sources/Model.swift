@@ -166,7 +166,7 @@ struct Sub: Codable, Identifiable, Equatable {
     }
 
     static let icons = [
-        "creditcard.fill", "headphones", "play.rectangle.fill", "gamecontroller.fill", "car.fill",
+        "creditcard.fill", "icloud.fill", "headphones", "play.rectangle.fill", "gamecontroller.fill", "car.fill",
         "shippingbox.fill", "bubble.left.fill", "shield.fill", "externaldrive.fill",
         "square.and.arrow.down.fill", "bag.fill", "iphone", "wifi", "dumbbell.fill",
         "heart.fill", "leaf.fill", "book.fill", "mic.fill",
@@ -182,6 +182,7 @@ struct Sub: Codable, Identifiable, Equatable {
             (["amazon", "prime"], "shippingbox.fill"),
             (["claude", "chatgpt", "gemini", "perplexity"], "bubble.left.fill"),
             (["vpn"], "shield.fill"),
+            (["icloud"], "icloud.fill"),
             (["cloud", "drive", "dropbox", "storage", "hosting", "domain", "google one"], "externaldrive.fill"),
             (["torbox", "download"], "square.and.arrow.down.fill"),
             (["store", "shop"], "bag.fill"),

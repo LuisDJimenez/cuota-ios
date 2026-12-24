@@ -36,4 +36,15 @@ check(mark(first, true, false) == .late && mark(today, true, false) == .due, "pa
 let old = #"[{"name":"Spotify Premium","date":"2026-02-22","price":null,"color":3}]"#
 let read = try JSONDecoder().decode([Sub].self, from: Data(old.utf8))
 check(read[0].icon == "headphones" && read[0].price == nil && read[0].auto, "sparse backup")
+
+check(IconMatch.best("Spotify Premium", in: ["Spotify: Music and Podcasts", "Premium Radio"]) == 0, "plan word")
+check(IconMatch.best("Uber One", in: ["Uber Eats: Food Delivery", "Uber - Request a ride"]) == 1, "shorter name")
+check(IconMatch.best("Google One 100 GB", in: ["Google", "Google One"]) == 0, "size left out")
+check(IconMatch.best("Google One", in: ["Google", "Google One"]) == 1, "same name")
+check(IconMatch.best("Xbox Game Pass", in: ["Game Pass Guide", "Xbox"]) == 1, "part of the name")
+check(IconMatch.best("World of Puzzles", in: ["World of Tanks Blitz", "Puzzles"]) == nil, "look-alikes")
+check(IconMatch.site("iCloud+ 50 GB") == "www.icloud.com" && IconMatch.site("Cloud") == nil, "website icons")
+check(IconMatch.typedSite("Example.com") == "example.com" && IconMatch.typedSite("Disney+") == nil && IconMatch.typedSite("two words.com") == nil, "typed website")
+let page = #"<link rel="icon" href="/a.png" sizes="32x32"><link rel="icon" href="b.svg"><LINK href='/c.png' rel='apple-touch-icon'>"#
+check(IconFinder.iconLinks(page, base: URL(string: "https://example.com/x/")!).map(\.absoluteString) == ["https://example.com/c.png", "https://example.com/a.png"], "icon links")
 print("All checks passed")

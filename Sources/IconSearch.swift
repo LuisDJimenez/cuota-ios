@@ -1,12 +1,12 @@
 import SwiftUI
 
-/// Finds an app in the App Store and hands back its icon. Only the search words go to Apple.
+/// Finds an app in the App Store, or a website, and hands back its icon. Only the search words leave the phone.
 struct IconSearch: View {
     @Environment(\.look) private var look
     @Environment(\.dismiss) private var dismiss
     @State private var term: String
     let pick: (Data) -> Void
-    @State private var apps: [Found] = []
+    @State private var apps: [FoundApp] = []
     @State private var note: String?
     @State private var busy = false
 
@@ -14,18 +14,6 @@ struct IconSearch: View {
         _term = State(initialValue: term)
         self.pick = pick
     }
-
-    struct Found: Decodable, Identifiable {
-        let trackId: Int
-        let trackName: String
-        let artistName: String
-        let artworkUrl512: URL?
-        let artworkUrl100: URL?
-        var id: Int { trackId }
-        var icon: URL? { artworkUrl512 ?? artworkUrl100 }
-    }
-
-    private struct Reply: Decodable { let results: [Found] }
 
     var body: some View {
         NavigationStack {
@@ -49,7 +37,7 @@ struct IconSearch: View {
                 }
             }
             .overlay { if busy { ProgressView() } }
-            .searchable(text: $term, placement: .navigationBarDrawer(displayMode: .always), prompt: "App name")
+            .searchable(text: $term, placement: .navigationBarDrawer(displayMode: .always), prompt: "App name or website")
             .onSubmit(of: .search) { Task { await search() } }
             .onGround(title: "Find icon")
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() }.font(.rubik(17)).tint(look.ink) } }
@@ -60,33 +48,30 @@ struct IconSearch: View {
     private func search() async {
         let words = term.trimmingCharacters(in: .whitespaces)
         guard !words.isEmpty else { note = "Type the app’s name."; return }
-        var link = URLComponents(string: "https://itunes.apple.com/search")!
-        link.queryItems = [
-            URLQueryItem(name: "term", value: words),
-            URLQueryItem(name: "entity", value: "software"),
-            URLQueryItem(name: "limit", value: "15"),
-            URLQueryItem(name: "country", value: Locale.current.region?.identifier ?? "US"),
-        ]
-        guard let url = link.url else { return }
         busy = true
         defer { busy = false }
         do {
-            let (data, _) = try await URLSession.shared.data(from: url)
-            apps = try JSONDecoder().decode(Reply.self, from: data).results
-            note = apps.isEmpty ? "No app with that name. Try a shorter one, or use a picture from Photos." : nil
+            if let site = IconMatch.typedSite(words) {
+                apps = []
+                guard let data = try await IconFinder.siteIcon(site) else { note = "\(site) has no icon to use. Try the app’s name, or a picture from Photos."; return }
+                pick(data)
+                dismiss()
+                return
+            }
+            apps = try await IconFinder.search(words)
+            note = apps.isEmpty ? "No app with that name. Try a shorter one, its website such as example.com, or a picture from Photos." : nil
         } catch {
-            note = "The App Store didn’t answer. Check your connection and search again."
+            note = "No answer. Check your connection and search again."
         }
     }
 
-    private func choose(_ app: Found) {
+    private func choose(_ app: FoundApp) {
         guard let url = app.icon else { return }
         busy = true
         Task {
             defer { busy = false }
             do {
-                let (data, _) = try await URLSession.shared.data(from: url)
-                pick(data)
+                pick(try await IconFinder.get(url).data)
                 dismiss()
             } catch {
                 note = "That icon didn’t load. Try again."

@@ -12,6 +12,7 @@ struct EditView: View {
     @State private var error: String?
     @State private var confirmDelete = false
     @State private var pickedIcon = false
+    @State private var removed = false
     @State private var finding = false
 
     init(sub: Sub) {
@@ -63,11 +64,13 @@ struct EditView: View {
                     Button { finding = true } label: { Label("Find the app’s icon", systemImage: "magnifyingglass") }
                     PhotosPicker(selection: $photo, matching: .images) { Label("Choose from Photos", systemImage: "photo") }
                     if s.img != nil {
-                        Button("Remove picture") { s.img = nil; photo = nil }
+                        Button("Remove picture") { s.img = nil; photo = nil; removed = true }
                     } else {
                         symbols
                     }
-                } header: { OnGround(text: "Look", heading: true) }
+                } header: { OnGround(text: "Look", heading: true) } footer: {
+                    if s.img == nil && !removed && !pickedIcon { OnGround(text: "Cuota looks for the real icon by itself after you save.") }
+                }
                 .sheetRows()
                 if !isNew {
                     Section {
@@ -94,13 +97,13 @@ struct EditView: View {
             } message: { Text("Its payment history goes too.") }
             .sheet(isPresented: $finding) {
                 IconSearch(term: s.name) { data in
-                    if let small = Self.square(data) { s.img = small } else { error = "That icon can’t be read. Try another one." }
+                    if let small = Picture.square(data) { s.img = small } else { error = "That icon can’t be read. Try another one." }
                 }
             }
             .onChange(of: photo) { _, item in
                 guard let item else { return }
                 Task {
-                    if let data = try? await item.loadTransferable(type: Data.self), let small = Self.square(data) {
+                    if let data = try? await item.loadTransferable(type: Data.self), let small = Picture.square(data) {
                         s.img = small
                     } else {
                         error = "That picture can’t be read. Try another one."
@@ -139,22 +142,15 @@ struct EditView: View {
             return
         }
         s.date = Day(date: date).iso
+        if s.img == nil {
+            if removed || pickedIcon {
+                store.leaveIcon(s)
+            } else {
+                // The icon may have arrived while this screen was open.
+                s.img = store.subs.first { $0.id == s.id }?.img
+            }
+        }
         store.put(s)
         dismiss()
-    }
-
-    /// The middle square of a picture, made small so that it saves quickly.
-    private static func square(_ data: Data) -> Data? {
-        guard let image = UIImage(data: data), image.size.width > 0, image.size.height > 0 else { return nil }
-        let side: CGFloat = 180
-        let scale = side / min(image.size.width, image.size.height)
-        let size = CGSize(width: image.size.width * scale, height: image.size.height * scale)
-        let format = UIGraphicsImageRendererFormat()
-        format.scale = 1
-        return UIGraphicsImageRenderer(size: CGSize(width: side, height: side), format: format).jpegData(withCompressionQuality: 0.88) { context in
-            UIColor.white.setFill()
-            context.fill(CGRect(x: 0, y: 0, width: side, height: side))
-            image.draw(in: CGRect(x: (side - size.width) / 2, y: (side - size.height) / 2, width: size.width, height: size.height))
-        }
     }
 }

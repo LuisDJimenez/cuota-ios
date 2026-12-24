@@ -89,7 +89,7 @@ struct SettingsView: View {
                     Button("Import backup") { importing = true }
                     if let backup { ShareLink("Export backup", item: backup) }
                 } header: { OnGround(text: "Backup", heading: true) } footer: {
-                    OnGround(text: "Everything stays on this iPhone. Deleting the app deletes it, so keep a backup.")
+                    OnGround(text: "Your list stays on this iPhone. To find icons, only the names are sent, to Apple’s App Store search. Deleting the app deletes the list, so keep a backup.")
                 }
                 .sheetRows()
             }

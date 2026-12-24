@@ -14,7 +14,10 @@ struct CuotaApp: App {
                 .tint(Look(theme).text)
         }
         .onChange(of: phase) { _, now in
-            if now == .active { Reminders.schedule(store.subs) }
+            if now == .active {
+                Reminders.schedule(store.subs)
+                store.findIcons()
+            }
         }
     }
 }

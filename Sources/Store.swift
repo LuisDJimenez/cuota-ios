@@ -37,6 +37,7 @@ final class Store: ObservableObject {
     func put(_ s: Sub) {
         if let i = subs.firstIndex(where: { $0.id == s.id }) { subs[i] = s } else { subs.append(s) }
         save()
+        findIcons()
     }
 
     func delete(_ id: String) {
@@ -66,7 +67,43 @@ final class Store: ObservableObject {
             if let i = subs.firstIndex(where: { $0.id == s.id }) { subs[i] = s } else { subs.append(s) }
         }
         save()
+        findIcons()
         return new.count
+    }
+
+    // MARK: Icons
+
+    private static let lookedKey = "iconsLookedUp"
+    private var finding = false
+
+    /// Looks up the real icon of each subscription that has no picture, once for each name.
+    func findIcons() {
+        guard !finding, nextWithoutIcon != nil else { return }
+        finding = true
+        Task {
+            defer { finding = false }
+            while let s = nextWithoutIcon {
+                // Without a connection it stops here, and tries again when the app next opens.
+                guard let data = try? await IconFinder.icon(for: s.name) else { return }
+                leaveIcon(s)
+                guard let small = data.flatMap(Picture.square),
+                      let i = subs.firstIndex(where: { $0.id == s.id && $0.name == s.name && $0.img == nil }) else { continue }
+                subs[i].img = small
+                save()
+            }
+        }
+    }
+
+    private var nextWithoutIcon: Sub? {
+        let looked = UserDefaults.standard.dictionary(forKey: Self.lookedKey) as? [String: String] ?? [:]
+        return subs.first { $0.img == nil && looked[$0.id] != $0.name }
+    }
+
+    /// Notes that this subscription needs no lookup, because it is done or its symbol was chosen by hand.
+    func leaveIcon(_ s: Sub) {
+        var looked = UserDefaults.standard.dictionary(forKey: Self.lookedKey) as? [String: String] ?? [:]
+        looked[s.id] = s.name
+        UserDefaults.standard.set(looked, forKey: Self.lookedKey)
     }
 
     func exportBackup() -> URL? {
@@ -75,6 +112,23 @@ final class Store: ObservableObject {
         encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
         guard let data = try? encoder.encode(subs), (try? data.write(to: url, options: .atomic)) != nil else { return nil }
         return url
+    }
+}
+
+enum Picture {
+    /// The middle square of a picture, made small so that it saves quickly.
+    static func square(_ data: Data) -> Data? {
+        guard let image = UIImage(data: data), image.size.width > 0, image.size.height > 0 else { return nil }
+        let side: CGFloat = 180
+        let scale = side / min(image.size.width, image.size.height)
+        let size = CGSize(width: image.size.width * scale, height: image.size.height * scale)
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        return UIGraphicsImageRenderer(size: CGSize(width: side, height: side), format: format).jpegData(withCompressionQuality: 0.88) { context in
+            UIColor.white.setFill()
+            context.fill(CGRect(x: 0, y: 0, width: side, height: side))
+            image.draw(in: CGRect(x: (side - size.width) / 2, y: (side - size.height) / 2, width: size.width, height: size.height))
+        }
     }
 }
 

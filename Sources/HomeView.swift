@@ -416,9 +416,12 @@ struct MonthGrid: View {
         HStack(spacing: 2) {
             ForEach(due.prefix(due.count > 2 ? 1 : 2)) { charge in
                 if let data = charge.sub.img, let picture = UIImage(data: data) {
+                    let side: CGFloat = due.count > 1 ? 20 : 27
+                    let shape = RoundedRectangle(cornerRadius: side * 0.28, style: .continuous)
                     Image(uiImage: picture).resizable().scaledToFill()
-                        .frame(width: 20, height: 20)
-                        .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
+                        .frame(width: side, height: side)
+                        .clipShape(shape)
+                        .overlay(shape.strokeBorder(.white.opacity(0.3), lineWidth: 0.75))
                 } else {
                     Image(systemName: charge.sub.icon)
                         .font(.system(size: due.count > 1 ? 12 : 16, weight: .semibold))
@@ -427,7 +430,7 @@ struct MonthGrid: View {
             }
             if due.count > 2 { Text("+\(due.count - 1)").font(.rubik(12, .semibold)) }
         }
-        .frame(height: 21)
+        .frame(minHeight: 21)
     }
 
     private func spoken(_ day: Day, _ due: [Charge], _ mark: DayMark) -> String {

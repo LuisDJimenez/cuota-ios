@@ -11,7 +11,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Check dates and charges
-        run: swiftc Sources/Model.swift Tests/main.swift -o "$RUNNER_TEMP/checks" && "$RUNNER_TEMP/checks"
+        run: swiftc Sources/Model.swift Sources/IconFinder.swift Tests/main.swift -o "$RUNNER_TEMP/checks" && "$RUNNER_TEMP/checks"
       - name: Make the Xcode project
         run: brew install xcodegen && xcodegen generate
       - name: Build without signing
