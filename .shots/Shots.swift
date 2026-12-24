@@ -26,7 +26,6 @@ final class Shots: XCTestCase {
         app.buttons["Today"].tap(); app.buttons["Previous month"].tap(); snap("more-4-previous-month")
         app.buttons["Today"].tap()
         app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Demo News'")).firstMatch.tap(); snap("more-5-edit"); app.swipeUp(); app.swipeUp(); snap("more-6-edit-end")
-        app.swipeDown(); app.swipeDown()
         app.buttons["Find the app’s icon"].tap(); sleep(4); snap("more-7-icons")
     }
     func themes(_ p: String, dark: Bool) {

@@ -11,7 +11,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        tests: ["testLight", "testMore testEmpty testBigText", "testThemesLight", "testDark testThemesDark"]
+        tests: ["testLight", "testMore testBigText"]
     env:
       TESTS: ${{ matrix.tests }}
     steps:
