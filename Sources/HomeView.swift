@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct HomeView: View {
+    @Environment(\.look) private var look
     @EnvironmentObject private var store: Store
     @Environment(\.scenePhase) private var phase
     @State private var today = Day.today
@@ -28,12 +29,12 @@ struct HomeView: View {
             }
             .padding(.top, 8)
         }
-        .background(Theme.ground)
+        .background(look.ground)
         .overlay(alignment: .top) {
             // Keeps the clock readable while the page scrolls under it.
-            Color.clear.frame(height: 0).background(Theme.ground, ignoresSafeAreaEdges: .top)
+            Color.clear.frame(height: 0).background(look.ground, ignoresSafeAreaEdges: .top)
         }
-        .foregroundStyle(Theme.text)
+        .foregroundStyle(look.text)
         .sensoryFeedback(.selection, trigger: selected)
         .sensoryFeedback(.selection, trigger: first)
         .sheet(item: $editing) { EditView(sub: $0) }
@@ -79,13 +80,13 @@ struct HomeView: View {
             }
             HStack(spacing: 12) {
                 Text(amount + (isNow ? " left to pay" : isPast ? " paid" : " due"))
-                    .font(Theme.font(17, .medium))
+                    .font(.rubik(17, .medium))
                     .contentTransition(.numericText())
                 Spacer(minLength: 0)
                 if !isNow {
                     Button { go(to: Day(today.parts.y, today.parts.m, 1)) } label: {
                         Text("Today")
-                            .font(Theme.font(16, .medium))
+                            .font(.rubik(16, .medium))
                             .underline()
                             .padding(.leading, 20)
                             .padding(.vertical, 12)
@@ -97,31 +98,31 @@ struct HomeView: View {
             if let one = unknown.first {
                 Button { editing = one.sub } label: {
                     Text("Not counted: " + unknown.map { $0.sub.name }.joined(separator: ", "))
-                        .font(Theme.font(15))
+                        .font(.rubik(15))
                         .underline()
                         .multilineTextAlignment(.leading)
                 }
             }
         }
         .buttonStyle(.plain)
-        .foregroundStyle(Theme.ink)
+        .foregroundStyle(look.ink)
         .padding(.horizontal, 20)
         .dynamicTypeSize(...DynamicTypeSize.accessibility2)
     }
 
     private var title: Text {
-        let name = Text(first.date.formatted(.dateTime.month(.wide))).font(Theme.font(40, .bold)).tracking(-0.8)
+        let name = Text(first.date.formatted(.dateTime.month(.wide))).font(.rubik(40, .bold)).tracking(-0.8)
         if first.parts.y == today.parts.y { return name }
-        return name + Text(" " + first.date.formatted(.dateTime.year())).font(Theme.font(22, .medium))
+        return name + Text(" " + first.date.formatted(.dateTime.year())).font(.rubik(22, .medium))
     }
 
     private func arrow(_ symbol: String, _ label: String, by months: Int) -> some View {
         Button { go(to: first.adding(months: months)) } label: {
             Image(systemName: symbol)
                 .font(.system(size: 18, weight: .bold))
-                .foregroundStyle(.white)
+                .foregroundStyle(look.onSolid)
                 .frame(width: 46, height: 46)
-                .background(Theme.ink, in: Circle())
+                .background(look.solid, in: Circle())
         }
         .accessibilityLabel(label)
     }
@@ -158,16 +159,16 @@ struct HomeView: View {
             sheetHeader
             if store.subs.isEmpty {
                 Text("Nothing on the calendar yet. Add your first subscription, or import a backup in Settings.")
-                    .font(Theme.font(17))
-                    .foregroundStyle(Theme.quiet)
+                    .font(.rubik(17))
+                    .foregroundStyle(look.quiet)
                     .padding(.vertical, 12)
             } else {
                 if showAll && selected == nil { sorting }
                 let items = rows
                 if items.isEmpty {
                     Text(selected == nil ? "Nothing due in the next 60 days." : "No charges this day.")
-                        .font(Theme.font(17))
-                        .foregroundStyle(Theme.quiet)
+                        .font(.rubik(17))
+                        .foregroundStyle(look.quiet)
                         .padding(.vertical, 12)
                 }
                 ForEach(items) { row($0) }
@@ -181,7 +182,7 @@ struct HomeView: View {
         .background {
             // Runs on past the end, so the ground never shows below the sheet.
             UnevenRoundedRectangle(topLeadingRadius: 34, topTrailingRadius: 34, style: .continuous)
-                .fill(Theme.sheet)
+                .fill(look.sheet)
                 .padding(.bottom, -1200)
         }
     }
@@ -207,7 +208,7 @@ struct HomeView: View {
                 .buttonStyle(PillStyle())
                 .accessibilityLabel(selected == nil ? "Add subscription" : "Add subscription on this day")
         }
-        .font(Theme.font(21, .semibold))
+        .font(.rubik(21, .semibold))
         .lineLimit(1)
         .minimumScaleFactor(0.7)
         .dynamicTypeSize(...DynamicTypeSize.accessibility1)
@@ -217,7 +218,7 @@ struct HomeView: View {
     private func tab(_ name: String, on: Bool, _ action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Text(name)
-                .foregroundStyle(on ? Theme.text : Theme.quiet.opacity(0.85))
+                .foregroundStyle(on ? look.text : look.quiet.opacity(0.85))
                 .frame(minHeight: 44)
                 .contentShape(Rectangle())
         }
@@ -229,9 +230,9 @@ struct HomeView: View {
         Button(action: action) {
             Image(systemName: symbol)
                 .font(.system(size: 17, weight: .semibold))
-                .foregroundStyle(Theme.text)
+                .foregroundStyle(look.text)
                 .frame(width: 44, height: 44)
-                .background(Theme.faint, in: Circle())
+                .background(look.faint, in: Circle())
         }
         .buttonStyle(.plain)
         .accessibilityLabel(label)
@@ -254,16 +255,16 @@ struct HomeView: View {
                 HStack(spacing: 14) {
                     Tile(sub: r.sub)
                     VStack(alignment: .leading, spacing: 3) {
-                        Text(r.sub.name).font(Theme.font(17, .medium))
+                        Text(r.sub.name).font(.rubik(17, .medium))
                         Text(status(r, late: late))
-                            .font(Theme.font(15, late ? .medium : .regular))
-                            .foregroundStyle(late ? Theme.late : Theme.quiet)
+                            .font(.rubik(15, late ? .medium : .regular))
+                            .foregroundStyle(late ? look.late : look.quiet)
                     }
                     .multilineTextAlignment(.leading)
                     Spacer(minLength: 8)
                     Text(r.sub.price.map { Money.text($0, r.sub.cur) } ?? "Unknown")
-                        .font(Theme.font(18, .semibold))
-                        .foregroundStyle(r.sub.price == nil ? Theme.quiet : Theme.text)
+                        .font(.rubik(18, .semibold))
+                        .foregroundStyle(r.sub.price == nil ? look.quiet : look.text)
                         .lineLimit(1)
                         .fixedSize()
                 }
@@ -302,6 +303,7 @@ struct HomeView: View {
 // MARK: Calendar
 
 struct MonthGrid: View {
+    @Environment(\.look) private var look
     @Binding var first: Day
     @Binding var selected: Day?
     let today: Day
@@ -330,8 +332,8 @@ struct MonthGrid: View {
             ForEach(0..<7, id: \.self) { i in
                 // 5 January 1970 was a Monday, the 4th a Sunday.
                 Text((Day(1970, 1, sunday ? 4 : 5) + i).date.formatted(.dateTime.weekday(.abbreviated)))
-                    .font(Theme.font(14, .medium))
-                    .foregroundStyle(Theme.ink)
+                    .font(.rubik(14, .medium))
+                    .foregroundStyle(look.ink)
                     .frame(height: 22, alignment: .top)
                     .accessibilityHidden(true)
             }
@@ -358,7 +360,7 @@ struct MonthGrid: View {
         let mark = DayMark(day, due, today: today)
         return Button { selected = selected == day ? nil : day } label: {
             VStack(spacing: 3) {
-                Text("\(day.parts.d)").font(Theme.font(17, mark == .free && day != today ? .regular : .bold))
+                Text("\(day.parts.d)").font(.rubik(17, mark == .free && day != today ? .regular : .bold))
                 switch mark {
                 case .free: EmptyView()
                 case .paid: symbol("checkmark")
@@ -366,18 +368,18 @@ struct MonthGrid: View {
                 case .due: icons(due.filter { !$0.paid })
                 }
             }
-            .foregroundStyle(mark == .due ? .white : mark == .late ? Color(hex: 0xB3140B) : Theme.ink)
+            .foregroundStyle(mark == .due ? look.onSolid : mark == .late ? Color(hex: 0xB3140B) : look.ink)
             .frame(maxWidth: .infinity)
             .frame(height: 60)
             .background(fill(mark), in: shape)
             .overlay {
                 if day == today {
-                    shape.inset(by: mark == .due ? 3 : 0).strokeBorder(mark == .due ? .white : Theme.ink, lineWidth: mark == .due ? 2 : 3)
+                    shape.inset(by: mark == .due ? 3 : 0).strokeBorder(mark == .due ? look.onSolid : mark == .late ? Color(hex: 0x26100A) : look.ink, lineWidth: mark == .due ? 2 : 3)
                 }
             }
             .overlay {
                 if day == selected {
-                    RoundedRectangle(cornerRadius: 19, style: .continuous).strokeBorder(.white, lineWidth: 3).padding(-4)
+                    RoundedRectangle(cornerRadius: 19, style: .continuous).strokeBorder(look.ink, lineWidth: 2.5).padding(-4)
                 }
             }
             .contentShape(Rectangle())
@@ -389,9 +391,9 @@ struct MonthGrid: View {
 
     private func fill(_ mark: DayMark) -> Color {
         switch mark {
-        case .free: return .white.opacity(0.2)
-        case .paid: return .white.opacity(0.62)
-        case .due: return Theme.ink
+        case .free: return look.free
+        case .paid: return look.paid
+        case .due: return look.solid
         case .late: return .white
         }
     }
@@ -414,7 +416,7 @@ struct MonthGrid: View {
                         .frame(minWidth: 18)
                 }
             }
-            if due.count > 2 { Text("+\(due.count - 1)").font(Theme.font(12, .semibold)) }
+            if due.count > 2 { Text("+\(due.count - 1)").font(.rubik(12, .semibold)) }
         }
         .frame(height: 21)
     }

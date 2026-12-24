@@ -2,6 +2,7 @@ import PhotosUI
 import SwiftUI
 
 struct EditView: View {
+    @Environment(\.look) private var look
     @EnvironmentObject private var store: Store
     @Environment(\.dismiss) private var dismiss
     @State private var s: Sub
@@ -35,7 +36,7 @@ struct EditView: View {
                         Text("Euro").tag("EUR")
                         Text("British pound").tag("GBP")
                     }
-                    if let error { Text(error).font(Theme.font(15, .medium)).foregroundStyle(Theme.late) }
+                    if let error { Text(error).font(.rubik(15, .medium)).foregroundStyle(look.late) }
                 }
                 .sheetRows()
                 Section {
@@ -46,8 +47,8 @@ struct EditView: View {
                         Text(s.n == 1 ? "Year" : "Years").tag("year")
                     }
                     DatePicker(s.trial ? "First charge" : "A charge date", selection: $date, displayedComponents: .date)
-                    Toggle("Free trial for now", isOn: $s.trial).tint(Theme.ground)
-                    Toggle("Pays itself automatically", isOn: $s.auto).tint(Theme.ground)
+                    Toggle("Free trial for now", isOn: $s.trial).tint(look.solid)
+                    Toggle("Pays itself automatically", isOn: $s.auto).tint(look.solid)
                 } footer: {
                     OnGround(text: s.trial ? "Cancel before this day to avoid paying." : "Your last charge or the next one. The rest follow from it.")
                 }
@@ -76,19 +77,17 @@ struct EditView: View {
                             store.put(saved)
                             dismiss()
                         }
-                        Button("Delete") { confirmDelete = true }.foregroundStyle(Theme.late)
+                        Button("Delete") { confirmDelete = true }.foregroundStyle(look.late)
                     } footer: {
                         OnGround(text: "Marking it cancelled only changes this app. Cancel with the company too.")
                     }
                     .sheetRows()
                 }
             }
-            .onGround()
-            .navigationTitle(isNew ? "Add subscription" : "Edit subscription")
-            .navigationBarTitleDisplayMode(.inline)
+            .onGround(title: isNew ? "Add subscription" : "Edit subscription")
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() }.font(Theme.font(17)).tint(Theme.ink) }
-                ToolbarItem(placement: .confirmationAction) { Button("Save") { save() }.font(Theme.font(17, .semibold)).tint(Theme.ink) }
+                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() }.font(.rubik(17)).tint(look.ink) }
+                ToolbarItem(placement: .confirmationAction) { Button("Save") { save() }.font(.rubik(17, .semibold)).tint(look.ink) }
             }
             .confirmationDialog("Delete \(s.name)?", isPresented: $confirmDelete, titleVisibility: .visible) {
                 Button("Delete", role: .destructive) { store.delete(s.id); dismiss() }
@@ -117,8 +116,8 @@ struct EditView: View {
                 Button { s.icon = name; pickedIcon = true } label: {
                     Image(systemName: name)
                         .frame(width: 44, height: 44)
-                        .foregroundStyle(s.icon == name ? Theme.sheet : Theme.text)
-                        .background(s.icon == name ? Theme.text : Theme.faint, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                        .foregroundStyle(s.icon == name ? look.onSolid : look.text)
+                        .background(s.icon == name ? look.solid : look.faint, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
                 }
                 .buttonStyle(.plain)
                 .accessibilityAddTraits(s.icon == name ? .isSelected : [])

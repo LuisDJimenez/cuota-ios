@@ -2,6 +2,7 @@ import SwiftUI
 
 /// Finds an app in the App Store and hands back its icon. Only the search words go to Apple.
 struct IconSearch: View {
+    @Environment(\.look) private var look
     @Environment(\.dismiss) private var dismiss
     @State private var term: String
     let pick: (Data) -> Void
@@ -29,16 +30,16 @@ struct IconSearch: View {
     var body: some View {
         NavigationStack {
             List {
-                if let note { Text(note).foregroundStyle(Theme.quiet).sheetRows() }
+                if let note { Text(note).foregroundStyle(look.quiet).sheetRows() }
                 ForEach(apps) { app in
                     Button { choose(app) } label: {
                         HStack(spacing: 14) {
-                            AsyncImage(url: app.icon) { $0.resizable().scaledToFill() } placeholder: { Theme.faint }
+                            AsyncImage(url: app.icon) { $0.resizable().scaledToFill() } placeholder: { look.faint }
                                 .frame(width: 52, height: 52)
                                 .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
                             VStack(alignment: .leading, spacing: 2) {
-                                Text(app.trackName).font(Theme.font(17, .medium)).lineLimit(2)
-                                Text(app.artistName).font(Theme.font(15)).foregroundStyle(Theme.quiet).lineLimit(1)
+                                Text(app.trackName).font(.rubik(17, .medium)).lineLimit(2)
+                                Text(app.artistName).font(.rubik(15)).foregroundStyle(look.quiet).lineLimit(1)
                             }
                         }
                     }
@@ -47,13 +48,11 @@ struct IconSearch: View {
                     .sheetRows()
                 }
             }
-            .onGround()
             .overlay { if busy { ProgressView() } }
             .searchable(text: $term, placement: .navigationBarDrawer(displayMode: .always), prompt: "App name")
             .onSubmit(of: .search) { Task { await search() } }
-            .navigationTitle("Find icon")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() }.font(Theme.font(17)).tint(Theme.ink) } }
+            .onGround(title: "Find icon")
+            .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() }.font(.rubik(17)).tint(look.ink) } }
             .task { await search() }
         }
     }

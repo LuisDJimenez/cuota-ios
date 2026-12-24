@@ -2,11 +2,13 @@ import SwiftUI
 import UniformTypeIdentifiers
 
 struct SettingsView: View {
+    @Environment(\.look) private var look
     @EnvironmentObject private var store: Store
     @Environment(\.dismiss) private var dismiss
     @AppStorage(Reminders.onKey) private var remindersOn = false
     @AppStorage(Reminders.daysKey) private var before = 1
     @AppStorage(Reminders.hourKey) private var hour = 9
+    @AppStorage(Theme.key) private var theme = Theme.coral
     @AppStorage("weekStartsSunday") private var sunday = false
     @State private var importing = false
     @State private var message: String?
@@ -17,6 +19,30 @@ struct SettingsView: View {
         let priced = store.charges(from: first, to: first.adding(months: 1) + -1).filter { $0.sub.price != nil }
         let sum = { (list: [Charge]) in Money.total(list.map { ($0.sub.price ?? 0, $0.sub.cur) }, empty: priced.first?.sub.cur ?? "USD") }
         return "\(sum(priced.filter { $0.paid })) of \(sum(priced))"
+    }
+
+    private var themes: some View {
+        HStack(spacing: 0) {
+            ForEach(Theme.allCases) { one in
+                Button { theme = one } label: {
+                    VStack(spacing: 6) {
+                        Circle().fill(Color(hex: one.hexes.0))
+                            .frame(width: 46, height: 46)
+                            .overlay {
+                                if one == theme { Image(systemName: "checkmark").font(.system(size: 18, weight: .bold)).foregroundStyle(Color(hex: 0x26100A)) }
+                            }
+                            .padding(4)
+                            .overlay { if one == theme { Circle().strokeBorder(look.text, lineWidth: 2.5) } }
+                        Text(one.rawValue.capitalized).font(.rubik(14, one == theme ? .medium : .regular)).lineLimit(1).minimumScaleFactor(0.6)
+                    }
+                    .frame(maxWidth: .infinity)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityAddTraits(one == theme ? .isSelected : [])
+            }
+        }
+        .padding(.vertical, 6)
     }
 
     var body: some View {
@@ -30,8 +56,10 @@ struct SettingsView: View {
                     LabeledContent("Active subscriptions", value: "\(live.count)")
                 } header: { OnGround(text: "Totals", heading: true) }
                 .sheetRows()
+                Section { themes } header: { OnGround(text: "Theme", heading: true) }
+                    .sheetRows()
                 Section {
-                    Toggle("Remind me before a charge", isOn: $remindersOn).tint(Theme.ground)
+                    Toggle("Remind me before a charge", isOn: $remindersOn).tint(look.solid)
                     if remindersOn {
                         Picker("When", selection: $before) {
                             Text("Same day").tag(0)
@@ -65,10 +93,8 @@ struct SettingsView: View {
                 }
                 .sheetRows()
             }
-            .onGround()
-            .navigationTitle("Settings")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() }.font(Theme.font(17, .semibold)).tint(Theme.ink) } }
+            .onGround(title: "Settings")
+            .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() }.font(.rubik(17, .semibold)).tint(look.ink) } }
             .onAppear { backup = store.exportBackup() }
             .onChange(of: remindersOn) { _, on in
                 guard on else { Reminders.schedule(store.subs); return }
