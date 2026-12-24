@@ -22,5 +22,11 @@ xcrun simctl list devices available | grep -i iphone
 DEV=$(xcrun simctl list devices available | grep -E 'iPhone 1[67] \(' | tail -1 | grep -oE '[0-9A-F-]{36}')
 xcrun simctl boot $DEV; xcrun simctl bootstatus $DEV
 xcrun simctl status_bar $DEV override --time 9:41 --batteryLevel 100
-xcodebuild -project Cuota.xcodeproj -scheme Cuota -destination "id=$DEV" -derivedDataPath /tmp/dd CODE_SIGNING_ALLOWED=NO test 2>&1 | grep -E 'error|warning: |Test |failed|passed|SUCC' || true
+xcodebuild -project Cuota.xcodeproj -scheme Cuota -destination "id=$DEV" -derivedDataPath /tmp/dd CODE_SIGNING_ALLOWED=NO $(for t in $TESTS; do echo -only-testing:Shots/Shots/$t; done) test 2>&1 | grep -E 'error|warning: |Test |failed|passed|SUCC' || true
 ls /tmp/out
+set +x
+for f in /tmp/out/*.png; do
+  n=$(basename $f .png)
+  sips -Z 1300 -s format jpeg -s formatOptions 75 $f --out /tmp/$n.jpg >/dev/null
+  echo "IMG-START $n"; base64 -b 20000 -i /tmp/$n.jpg; echo "IMG-END $n"
+done

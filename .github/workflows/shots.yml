@@ -8,9 +8,12 @@ jobs:
   shots:
     runs-on: macos-15-intel
     timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        tests: ["testLight", "testMore testEmpty testBigText", "testThemesLight", "testDark testThemesDark"]
+    env:
+      TESTS: ${{ matrix.tests }}
     steps:
       - uses: actions/checkout@v4
       - run: curl -fsSL -o /tmp/x.zip https://github.com/yonaskolb/XcodeGen/releases/download/2.49.1/xcodegen.zip && unzip -q /tmp/x.zip -d /tmp/xg && PATH=/tmp/xg/xcodegen/bin:$PATH bash .shots/run.sh
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with: {name: shots, path: /tmp/out, retention-days: 1}
