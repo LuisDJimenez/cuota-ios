@@ -29,6 +29,10 @@ s.ended = "2027-01-01"
 check(s.charges(from: first, to: Day(2027, 6, 1)).count == 1, "cancelled")
 check(!sub("2026-12-24").isPaid(today, today: today), "due today")
 
+func mark(_ day: Day, _ paid: Bool...) -> DayMark { DayMark(day, paid.map { Charge(sub: s, day: day, paid: $0) }, today: today) }
+check(mark(today) == .free && mark(first, true, true) == .paid, "free and paid days")
+check(mark(first, true, false) == .late && mark(today, true, false) == .due, "partly paid days")
+
 let old = #"[{"name":"Spotify Premium","date":"2026-02-22","price":null,"color":3}]"#
 let read = try JSONDecoder().decode([Sub].self, from: Data(old.utf8))
 check(read[0].icon == "headphones" && read[0].price == nil && read[0].auto, "sparse backup")

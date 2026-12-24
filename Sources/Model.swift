@@ -205,6 +205,17 @@ struct Charge: Identifiable {
     var id: String { sub.id + day.iso }
 }
 
+/// How a day looks on the calendar. One unpaid charge is enough to make it due or past due.
+enum DayMark {
+    case free, paid, due, late
+
+    init(_ day: Day, _ charges: [Charge], today: Day) {
+        if charges.isEmpty { self = .free }
+        else if charges.allSatisfy({ $0.paid }) { self = .paid }
+        else { self = day < today ? .late : .due }
+    }
+}
+
 enum Money {
     static func text(_ v: Double, _ cur: String) -> String {
         v.formatted(.currency(code: cur).presentation(.narrow))

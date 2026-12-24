@@ -35,9 +35,9 @@ struct EditView: View {
                         Text("Euro").tag("EUR")
                         Text("British pound").tag("GBP")
                     }
-                } footer: {
-                    if let error { Text(error).foregroundStyle(.red) }
+                    if let error { Text(error).font(Theme.font(15, .medium)).foregroundStyle(Theme.late) }
                 }
+                .sheetRows()
                 Section {
                     Stepper("Every \(s.n)", value: $s.n, in: 1...60)
                     Picker("Period", selection: $s.unit) {
@@ -46,15 +46,16 @@ struct EditView: View {
                         Text(s.n == 1 ? "Year" : "Years").tag("year")
                     }
                     DatePicker(s.trial ? "First charge" : "A charge date", selection: $date, displayedComponents: .date)
-                    Toggle("Free trial for now", isOn: $s.trial)
-                    Toggle("Pays itself automatically", isOn: $s.auto)
+                    Toggle("Free trial for now", isOn: $s.trial).tint(Theme.ground)
+                    Toggle("Pays itself automatically", isOn: $s.auto).tint(Theme.ground)
                 } footer: {
-                    Text(s.trial ? "Cancel before this day to avoid paying." : "Your last charge or the next one. The rest follow from it.")
+                    OnGround(text: s.trial ? "Cancel before this day to avoid paying." : "Your last charge or the next one. The rest follow from it.")
                 }
-                Section("Look") {
+                .sheetRows()
+                Section {
                     HStack {
                         Spacer()
-                        Tile(sub: s, size: 84).shadow(color: .black.opacity(0.15), radius: 8, y: 4)
+                        Tile(sub: s, size: 84)
                         Spacer()
                     }
                     .padding(.vertical, 6)
@@ -63,10 +64,10 @@ struct EditView: View {
                     if s.img != nil {
                         Button("Remove picture") { s.img = nil; photo = nil }
                     } else {
-                        colors
                         symbols
                     }
-                }
+                } header: { OnGround(text: "Look", heading: true) }
+                .sheetRows()
                 if !isNew {
                     Section {
                         Button(s.isActive ? "Mark as cancelled" : "Resume") {
@@ -75,17 +76,19 @@ struct EditView: View {
                             store.put(saved)
                             dismiss()
                         }
-                        Button("Delete", role: .destructive) { confirmDelete = true }
+                        Button("Delete") { confirmDelete = true }.foregroundStyle(Theme.late)
                     } footer: {
-                        Text("Marking it cancelled only changes this app. Cancel with the company too.")
+                        OnGround(text: "Marking it cancelled only changes this app. Cancel with the company too.")
                     }
+                    .sheetRows()
                 }
             }
+            .onGround()
             .navigationTitle(isNew ? "Add subscription" : "Edit subscription")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
-                ToolbarItem(placement: .confirmationAction) { Button("Save") { save() } }
+                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() }.font(Theme.font(17)).tint(Theme.ink) }
+                ToolbarItem(placement: .confirmationAction) { Button("Save") { save() }.font(Theme.font(17, .semibold)).tint(Theme.ink) }
             }
             .confirmationDialog("Delete \(s.name)?", isPresented: $confirmDelete, titleVisibility: .visible) {
                 Button("Delete", role: .destructive) { store.delete(s.id); dismiss() }
@@ -108,28 +111,14 @@ struct EditView: View {
         }
     }
 
-    private var colors: some View {
-        HStack(spacing: 8) {
-            ForEach(Theme.colors.indices, id: \.self) { i in
-                Button { s.color = i } label: {
-                    Circle().fill(Theme.color(i)).frame(height: 30)
-                        .overlay { if s.color == i { Image(systemName: "checkmark").font(.caption.bold()).foregroundStyle(.white) } }
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel("Color \(i + 1)")
-                .accessibilityAddTraits(s.color == i ? .isSelected : [])
-            }
-        }
-    }
-
     private var symbols: some View {
         LazyVGrid(columns: Array(repeating: GridItem(.flexible()), count: 6), spacing: 10) {
             ForEach(Sub.icons, id: \.self) { name in
                 Button { s.icon = name; pickedIcon = true } label: {
                     Image(systemName: name)
                         .frame(width: 44, height: 44)
-                        .foregroundStyle(s.icon == name ? .white : .primary)
-                        .background(s.icon == name ? Theme.color(s.color) : Color(.tertiarySystemFill), in: RoundedRectangle(cornerRadius: 10))
+                        .foregroundStyle(s.icon == name ? Theme.sheet : Theme.text)
+                        .background(s.icon == name ? Theme.text : Theme.faint, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
                 }
                 .buttonStyle(.plain)
                 .accessibilityAddTraits(s.icon == name ? .isSelected : [])

@@ -29,29 +29,31 @@ struct IconSearch: View {
     var body: some View {
         NavigationStack {
             List {
-                if let note { Text(note).foregroundStyle(.secondary) }
+                if let note { Text(note).foregroundStyle(Theme.quiet).sheetRows() }
                 ForEach(apps) { app in
                     Button { choose(app) } label: {
                         HStack(spacing: 14) {
-                            AsyncImage(url: app.icon) { $0.resizable().scaledToFill() } placeholder: { Color(.tertiarySystemFill) }
+                            AsyncImage(url: app.icon) { $0.resizable().scaledToFill() } placeholder: { Theme.faint }
                                 .frame(width: 52, height: 52)
-                                .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                                .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
                             VStack(alignment: .leading, spacing: 2) {
-                                Text(app.trackName).font(.headline).lineLimit(2)
-                                Text(app.artistName).font(.subheadline).foregroundStyle(.secondary).lineLimit(1)
+                                Text(app.trackName).font(Theme.font(17, .medium)).lineLimit(2)
+                                Text(app.artistName).font(Theme.font(15)).foregroundStyle(Theme.quiet).lineLimit(1)
                             }
                         }
                     }
                     .buttonStyle(.plain)
                     .disabled(busy)
+                    .sheetRows()
                 }
             }
+            .onGround()
             .overlay { if busy { ProgressView() } }
             .searchable(text: $term, placement: .navigationBarDrawer(displayMode: .always), prompt: "App name")
             .onSubmit(of: .search) { Task { await search() } }
             .navigationTitle("Find icon")
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } } }
+            .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() }.font(Theme.font(17)).tint(Theme.ink) } }
             .task { await search() }
         }
     }

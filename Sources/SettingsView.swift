@@ -12,17 +12,26 @@ struct SettingsView: View {
     @State private var message: String?
     @State private var backup: URL?
 
+    private var paidThisMonth: String {
+        let today = Day.today, first = Day(today.parts.y, today.parts.m, 1)
+        let priced = store.charges(from: first, to: first.adding(months: 1) + -1).filter { $0.sub.price != nil }
+        let sum = { (list: [Charge]) in Money.total(list.map { ($0.sub.price ?? 0, $0.sub.cur) }, empty: priced.first?.sub.cur ?? "USD") }
+        return "\(sum(priced.filter { $0.paid })) of \(sum(priced))"
+    }
+
     var body: some View {
         NavigationStack {
             Form {
-                Section("Totals") {
+                Section {
                     let live = store.subs.filter { $0.isActive }
+                    LabeledContent("Paid this month", value: paidThisMonth)
                     LabeledContent("Average a month", value: Money.total(live.map { ($0.yearly / 12, $0.cur) }))
                     LabeledContent("Average a year", value: Money.total(live.map { ($0.yearly, $0.cur) }))
                     LabeledContent("Active subscriptions", value: "\(live.count)")
-                }
+                } header: { OnGround(text: "Totals", heading: true) }
+                .sheetRows()
                 Section {
-                    Toggle("Remind me before a charge", isOn: $remindersOn)
+                    Toggle("Remind me before a charge", isOn: $remindersOn).tint(Theme.ground)
                     if remindersOn {
                         Picker("When", selection: $before) {
                             Text("Same day").tag(0)
@@ -37,25 +46,29 @@ struct SettingsView: View {
                             }
                         }
                     }
-                } header: { Text("Reminders") } footer: {
-                    Text("Open the app now and then: it plans the next 60 reminders each time.")
+                } header: { OnGround(text: "Reminders", heading: true) } footer: {
+                    OnGround(text: "Open the app now and then: it plans the next 60 reminders each time.")
                 }
-                Section("Calendar") {
+                .sheetRows()
+                Section {
                     Picker("Week starts on", selection: $sunday) {
                         Text("Monday").tag(false)
                         Text("Sunday").tag(true)
                     }
-                }
+                } header: { OnGround(text: "Calendar", heading: true) }
+                .sheetRows()
                 Section {
                     Button("Import backup") { importing = true }
                     if let backup { ShareLink("Export backup", item: backup) }
-                } header: { Text("Backup") } footer: {
-                    Text("Everything stays on this iPhone. Deleting the app deletes it, so keep a backup.")
+                } header: { OnGround(text: "Backup", heading: true) } footer: {
+                    OnGround(text: "Everything stays on this iPhone. Deleting the app deletes it, so keep a backup.")
                 }
+                .sheetRows()
             }
+            .onGround()
             .navigationTitle("Settings")
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
+            .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() }.font(Theme.font(17, .semibold)).tint(Theme.ink) } }
             .onAppear { backup = store.exportBackup() }
             .onChange(of: remindersOn) { _, on in
                 guard on else { Reminders.schedule(store.subs); return }
