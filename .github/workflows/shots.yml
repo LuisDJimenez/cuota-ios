@@ -1,0 +1,16 @@
+name: Temporary screenshots
+on:
+  push:
+    branches: [claude/project-thread-gd3ccc]
+permissions:
+  contents: read
+jobs:
+  shots:
+    runs-on: macos-15-intel
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - run: brew install xcodegen && bash .shots/run.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: shots, path: /tmp/out, retention-days: 1}
