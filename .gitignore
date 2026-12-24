@@ -1,0 +1,7 @@
+build/
+Payload/
+*.ipa
+*.xcodeproj
+Info.plist
+cuota-backup.json
+.DS_Store

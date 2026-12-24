@@ -1,0 +1,31 @@
+name: Build app
+on:
+  push:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check dates and charges
+        run: swiftc Sources/Model.swift Tests/main.swift -o "$RUNNER_TEMP/checks" && "$RUNNER_TEMP/checks"
+      - name: Make the Xcode project
+        run: brew install xcodegen && xcodegen generate
+      - name: Build without signing
+        run: >
+          xcodebuild -project Cuota.xcodeproj -scheme Cuota -configuration Release
+          -destination 'generic/platform=iOS' -derivedDataPath build
+          CODE_SIGNING_ALLOWED=NO build
+      - name: Pack Cuota.ipa
+        run: |
+          mkdir Payload
+          cp -R build/Build/Products/Release-iphoneos/Cuota.app Payload/
+          zip -qry Cuota.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Cuota
+          path: Cuota.ipa
+          if-no-files-found: error
