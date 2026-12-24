@@ -30,7 +30,7 @@ final class Shots: XCTestCase {
         app.buttons["Find the app’s icon"].tap(); sleep(4); snap("more-7-icons")
     }
     func themes(_ p: String, dark: Bool) {
-        for t in ["Yellow", "Blue", "Green"] {
+        for t in ["Yellow", "Blue", "Green", "Pink", "Purple"] {
             open(dark: dark)
             app.buttons["Totals and settings"].tap(); app.buttons[t].tap(); snap("theme-\(p)-\(t)-settings"); app.buttons["Done"].tap(); snap("theme-\(p)-\(t)")
         }
